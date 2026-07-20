@@ -1,0 +1,61 @@
+name: Reframe
+options:
+  bundleIdPrefix: com.xinyunzhang.reframe
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+
+# The SwiftUI app depends on the local ReframeCore Swift Package that lives at the repo root
+# (the same directory as this spec / the generated .xcodeproj).
+packages:
+  ReframeCore:
+    path: .
+
+schemes:
+  Reframe:
+    build:
+      targets:
+        Reframe: all
+    run:
+      config: Debug
+    archive:
+      config: Release
+
+targets:
+  Reframe:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: App/Sources
+    dependencies:
+      - package: ReframeCore
+        product: ReframeCore
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: 对帧 Reframe
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        NSPhotoLibraryUsageDescription: "用来选择你要对比的舞蹈视频。"
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.xinyunzhang.reframe.app
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        DEVELOPMENT_TEAM: ""
+        CODE_SIGNING_ALLOWED: NO
+        # Note: an Assets.xcassets (AppIcon / AccentColor) is intentionally omitted so the app
+        # builds in a headless environment with no installed Simulator runtime (actool's "thinned"
+        # variant needs one). Add an app icon + accent color in Xcode — the UI itself uses explicit
+        # Palette colors, so nothing depends on an asset catalog.

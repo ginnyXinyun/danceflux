@@ -1,14 +1,58 @@
-# Reframe iOS App (UI) — placeholder
+# Reframe iOS App (SwiftUI UI)
 
-The SwiftUI app target is **not built yet** — it will be added once the UI design is finalized.
+The SwiftUI app target for 对帧 Reframe. It depends on the local `ReframeCore` Swift Package (the
+analysis engine in `../Sources/ReframeCore`) and renders the flow from the visual spec:
 
-When it lands, the app will:
+```
+导入  →  分析中  →  结果总览 (①)  →  看这段 / 问题点 (②)
+```
 
-- Depend on the `ReframeCore` Swift Package (the analysis engine in `../Sources/ReframeCore`).
-- Let the user pick a **reference** dance video and their **own** attempt.
-- Run the core pipeline (`ReframePipeline`) to get the ranked, phrase-annotated `ProblemPoint`s.
-- Render the Top-5 coaching tips over a synced side-by-side / overlay playback.
-- Optionally call the serverless LLM-fallback proxy for the one "complex" problem the engine flags
-  (via `LLMFallbackProvider`) — the app never embeds an API key.
+Design language (from the visual spec): bright, airy, rounded/casual — with one deliberately **dark
+"stage"** for video playback / freeze-frames. Brand pair 你=#FF5A79 (玫红) / 标准=#0FBEA6 (青绿),
+warn=#F4A020. No score anywhere — only "最该改的地方" and how to fix them.
 
-Nothing here yet on purpose. See the repo root `README.md` for the current backend status.
+## Open & build in Xcode
+
+The project is generated with [XcodeGen](https://github.com/yonyz/XcodeGen) from `../project.yml`:
+
+```sh
+brew install xcodegen          # once
+cd ..                          # repo root (where project.yml + Package.swift live)
+xcodegen generate              # writes Reframe.xcodeproj
+open Reframe.xcodeproj
+```
+
+Pick the **Reframe** scheme + any iOS Simulator and run. Every screen also has `#Preview`s, so you can
+work entirely in the Xcode canvas.
+
+> The generated `Reframe.xcodeproj` is committed for convenience, but `project.yml` is the source of
+> truth — re-run `xcodegen generate` after adding files.
+
+## Layout
+
+```
+App/Sources/
+  ReframeApp.swift            @main entry → RootView
+  DesignSystem/Theme.swift    Palette, fonts (.rounded / .monospaced), StageBackground, TagPill, TopBar…
+  Models/
+    DisplayLabels.swift       ReframeCore enums → plain-language Chinese labels + tag styling
+    Skeleton.swift            bone topology + hand-authored sample poses (real PoseFrame/JointName)
+    MockData.swift            5 real ProblemPoints + per-problem freeze-frame poses (the sample session)
+  Components/SkeletonCanvas.swift   the Canvas freeze-frame overlay (你 vs 标准 + orange "fix" arrow) + list thumbnails
+  Views/
+    RootView.swift            flow state machine + NavigationStack
+    ImportView.swift          导入 · two PhotosPickers + 开始分析
+    AnalyzingView.swift       分析中 · light loading animation
+    ResultOverviewView.swift  结果总览 (①) · dark stage + timeline + Top-5 list
+    ProblemDetailView.swift   看这段 (②) · freeze-frame comparison + tip card + 5-dot pager
+```
+
+## Mock vs. real data
+
+The UI is driven by `MockData` — genuine `ReframeCore.ProblemPoint`s plus hand-authored skeleton
+coordinates — so every screen renders "full of data" without a real video. Wiring in the real
+pipeline later means running `ReframePipeline.analyze(reference:user:)` and feeding its
+`AnalysisResult.problems` (plus per-frame poses from `PoseEstimation`) into `MockProblem`.
+
+> No `Assets.xcassets` is committed yet: add an AppIcon + AccentColor in Xcode. The UI uses explicit
+> `Palette` colors, so nothing depends on an asset catalog.
