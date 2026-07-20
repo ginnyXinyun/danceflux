@@ -1,0 +1,619 @@
+{
+  "meta": {
+    "version": "0.1.0",
+    "lang": "zh-CN",
+    "product": "对帧 Reframe",
+    "description": "舞蹈纠错大白话短语库。key = error_class|body_part|direction|severity。运行时精确命中→逐级泛化→LLM兜底。每个 key 挂 2-3 条同义措辞，随机选一。",
+    "error_classes": {
+      "missing_extra": { "zh": "动作漏做/多做", "priority": 1 },
+      "amplitude": { "zh": "幅度/伸展不够", "priority": 2 },
+      "sequence_timing": { "zh": "发力顺序/衔接", "priority": 3 },
+      "angle_orientation": { "zh": "角度/朝向", "priority": 4 },
+      "rhythm": { "zh": "卡点/节奏", "priority": 5 }
+    },
+    "body_parts": {
+      "head_neck": "头颈", "shoulder": "肩", "arm": "手臂", "elbow": "手肘",
+      "wrist_hand": "手腕/手位", "torso": "上身/胸背", "waist": "腰",
+      "hip": "髋/胯", "knee_thigh": "膝/大腿", "ankle_foot": "踝/脚",
+      "leg": "腿", "whole": "整体/造型"
+    },
+    "directions": {
+      "missed": "漏做", "extra": "多做", "under": "幅度不足", "over": "幅度过大",
+      "too_high": "偏高", "too_low": "偏低", "too_in": "偏内", "too_out": "偏外",
+      "too_front": "偏前", "too_back": "偏后", "over_turned": "转过头",
+      "wrong_dir": "指向不对", "tilt": "歪斜", "wrong_lead": "发力顺序错",
+      "disconnected": "衔接断裂", "lag": "滞后", "ahead": "超前", "hold": "定格没停住"
+    },
+    "severities": {
+      "minor": "轻微", "moderate": "明显", "major": "严重"
+    }
+  },
+
+  "entries": [
+    {
+      "key": "missing_extra|whole|missed|major",
+      "error_class": "missing_extra", "body_part": "whole", "direction": "missed", "severity": "major",
+      "label": "漏做·整体造型·严重",
+      "phrases": [
+        "这个造型你整段基本没摆出来，先照着标准把这个 pose 定住，哪怕慢一点也行，先做到'有'。",
+        "这里标准有个完整的动作，你几乎跳过了——别急着往后，先把这一下补上。",
+        "少了一整个动作，先跟着标准把它加回来，做出来就赢一半了。"
+      ]
+    },
+    {
+      "key": "missing_extra|whole|extra|moderate",
+      "error_class": "missing_extra", "body_part": "whole", "direction": "extra", "severity": "moderate",
+      "label": "多做·整体·明显",
+      "phrases": [
+        "这拍你多加了个动作，标准是没有的——去掉它，跟着原编排走反而更利落。",
+        "这里有个多余的小动作，删掉它，别自己加戏，干净最重要。"
+      ]
+    },
+    {
+      "key": "missing_extra|arm|missed|major",
+      "error_class": "missing_extra", "body_part": "arm", "direction": "missed", "severity": "major",
+      "label": "漏做·手臂·严重",
+      "phrases": [
+        "这段手上是有动作的，你的手停着没动——别漏掉它，跟着把手也加上。",
+        "手在这拍是有戏的，你少了这一下，补上马上就像样了。",
+        "标准这里手是有变化的，先别管好不好看，先让手动起来。"
+      ]
+    },
+    {
+      "key": "missing_extra|arm|missed|moderate",
+      "error_class": "missing_extra", "body_part": "arm", "direction": "missed", "severity": "moderate",
+      "label": "漏做·手臂·明显（做了一半）",
+      "phrases": [
+        "手的动作你起了个头就收了，把它做完整，别做一半。",
+        "这个手上动作只做到一半，再往后延一点，做全了才到位。"
+      ]
+    },
+    {
+      "key": "missing_extra|arm|extra|moderate",
+      "error_class": "missing_extra", "body_part": "arm", "direction": "extra", "severity": "moderate",
+      "label": "多做·手臂·明显",
+      "phrases": [
+        "这拍手其实不用动，标准是收着的，你多甩了一下——让手先停住。",
+        "手上多了个多余的小动作，去掉它，收着反而更干净。"
+      ]
+    },
+    {
+      "key": "missing_extra|leg|missed|major",
+      "error_class": "missing_extra", "body_part": "leg", "direction": "missed", "severity": "major",
+      "label": "漏做·腿·严重",
+      "phrases": [
+        "这里标准有个腿上的动作，你站着没动，先把这条腿也动起来。",
+        "腿在这拍是有变化的，你漏了，跟着标准加上这一步。",
+        "少了一个脚下的动作，先把重心和这条腿跟上，别只顾上半身。"
+      ]
+    },
+    {
+      "key": "missing_extra|leg|missed|moderate",
+      "error_class": "missing_extra", "body_part": "leg", "direction": "missed", "severity": "moderate",
+      "label": "漏做·腿·明显",
+      "phrases": [
+        "腿的动作你只做了个意思，跟着标准把这一步走完整。",
+        "脚下差了一点动作，补齐了整段就跟得更紧。"
+      ]
+    },
+    {
+      "key": "missing_extra|hip|missed|major",
+      "error_class": "missing_extra", "body_part": "hip", "direction": "missed", "severity": "major",
+      "label": "漏做·胯·严重",
+      "phrases": [
+        "这段胯的律动你没做，跟着标准让胯先晃起来，动作立马有味道。",
+        "标准这里胯是有节奏的，你上身在动、胯没跟——把胯也带上。",
+        "胯这块整段是空的，放开胯跟着律动走，别端着。"
+      ]
+    },
+    {
+      "key": "missing_extra|hip|missed|moderate",
+      "error_class": "missing_extra", "body_part": "hip", "direction": "missed", "severity": "moderate",
+      "label": "漏做·胯·明显",
+      "phrases": [
+        "胯的律动你做得太淡，再明确地晃出来一点，别藏着。",
+        "胯这块跟得不够，让它跟着拍子清楚地动，味道就出来了。"
+      ]
+    },
+    {
+      "key": "missing_extra|head_neck|missed|moderate",
+      "error_class": "missing_extra", "body_part": "head_neck", "direction": "missed", "severity": "moderate",
+      "label": "漏做·头颈·明显",
+      "phrases": [
+        "标准这里头有个甩/转，你没做——别忘了头也是动作的一部分。",
+        "头这一下漏了，跟着音乐把头点/转出去，人一下就活了。"
+      ]
+    },
+    {
+      "key": "missing_extra|head_neck|extra|moderate",
+      "error_class": "missing_extra", "body_part": "head_neck", "direction": "extra", "severity": "moderate",
+      "label": "多做·头颈·明显",
+      "phrases": [
+        "你头上多晃了一下，这拍头先定住，跟着标准来。",
+        "头别乱动，这里是稳住的，收住头动作更稳。"
+      ]
+    },
+    {
+      "key": "missing_extra|torso|missed|moderate",
+      "error_class": "missing_extra", "body_part": "torso", "direction": "missed", "severity": "moderate",
+      "label": "漏做·上身·明显",
+      "phrases": [
+        "这里上半身有个起伏你没做，跟着标准让胸口先带一下。",
+        "上身少了个律动，让胸腔跟着一起呼吸起伏，别僵着。"
+      ]
+    },
+    {
+      "key": "missing_extra|shoulder|extra|moderate",
+      "error_class": "missing_extra", "body_part": "shoulder", "direction": "extra", "severity": "moderate",
+      "label": "多做·肩·明显",
+      "phrases": [
+        "肩膀多了个耸动，这拍肩是稳的，沉住别抖。",
+        "肩上有个多余的小动作，去掉它，肩线稳了整体更干净。"
+      ]
+    },
+
+    {
+      "key": "amplitude|arm|under|minor",
+      "error_class": "amplitude", "body_part": "arm", "direction": "under", "severity": "minor",
+      "label": "幅度·手臂·偏低·轻微",
+      "phrases": [
+        "手再抬高一丢丢就到位了，就差一点点，往上够一下。",
+        "胳膊差一点点到位，再往上送一送就齐了。"
+      ]
+    },
+    {
+      "key": "amplitude|arm|under|moderate",
+      "error_class": "amplitude", "body_part": "arm", "direction": "under", "severity": "moderate",
+      "label": "幅度·手臂·偏低·明显",
+      "phrases": [
+        "手臂没抬到该有的高度，再往上抬一截，打开到跟标准一样高。",
+        "胳膊举得有点低，再往上送一点，把线条拉长。",
+        "手位偏低了，大方地往上打开，别缩着胳膊。"
+      ]
+    },
+    {
+      "key": "amplitude|arm|under|major",
+      "error_class": "amplitude", "body_part": "arm", "direction": "under", "severity": "major",
+      "label": "幅度·手臂·偏低·严重",
+      "phrases": [
+        "手基本没抬起来，这里要大方地往上举，别缩着。",
+        "手臂差得比较多，放开来往上打，抬到位气势就出来了。",
+        "胳膊几乎没打开，用力往上、往外伸展，别含在身前。"
+      ]
+    },
+    {
+      "key": "amplitude|arm|over|moderate",
+      "error_class": "amplitude", "body_part": "arm", "direction": "over", "severity": "moderate",
+      "label": "幅度·手臂·过大·明显",
+      "phrases": [
+        "手甩得有点过，往回收一档，标准是含着劲的，点到为止更高级。",
+        "胳膊抡太开了，收一点幅度，跟标准一样克制反而好看。"
+      ]
+    },
+    {
+      "key": "amplitude|arm|over|major",
+      "error_class": "amplitude", "body_part": "arm", "direction": "over", "severity": "major",
+      "label": "幅度·手臂·过大·严重",
+      "phrases": [
+        "手臂抡得太大了，明显收小一些，别用力过猛，稳住幅度才干净。",
+        "手甩出去太夸张，收回来一大截，跟标准对齐，力气用在刀刃上。"
+      ]
+    },
+    {
+      "key": "amplitude|wrist_hand|under|moderate",
+      "error_class": "amplitude", "body_part": "wrist_hand", "direction": "under", "severity": "moderate",
+      "label": "幅度·手位·没到位·明显",
+      "phrases": [
+        "手没伸到该到的位置，把手往末端再送出去一点，指到位。",
+        "手位差了一截，手腕往外多带一点，伸到底动作才完整。"
+      ]
+    },
+    {
+      "key": "amplitude|leg|under|minor",
+      "error_class": "amplitude", "body_part": "leg", "direction": "under", "severity": "minor",
+      "label": "幅度·腿·没伸直·轻微",
+      "phrases": [
+        "腿差一点点就直了，膝盖再轻轻压一下就绷住了。",
+        "就差一丢丢，把膝盖再蹬直一点，线条就顺了。"
+      ]
+    },
+    {
+      "key": "amplitude|leg|under|moderate",
+      "error_class": "amplitude", "body_part": "leg", "direction": "under", "severity": "moderate",
+      "label": "幅度·腿·没伸直·明显",
+      "phrases": [
+        "这条腿没伸直，膝盖往后压一压，绷直了线条才干净。",
+        "腿有点弯，把膝盖伸直、脚背绷起来，整条腿拉长。",
+        "腿收着没打开，往外蹬直一点，伸展开更利落。"
+      ]
+    },
+    {
+      "key": "amplitude|leg|under|major",
+      "error_class": "amplitude", "body_part": "leg", "direction": "under", "severity": "major",
+      "label": "幅度·腿·没伸直·严重",
+      "phrases": [
+        "腿弯得比较明显，用力把膝盖蹬直，绷直才有力量感。",
+        "这条腿差得多，大方地伸出去、绷直，别一直窝着。"
+      ]
+    },
+    {
+      "key": "amplitude|knee_thigh|under|moderate",
+      "error_class": "amplitude", "body_part": "knee_thigh", "direction": "under", "severity": "moderate",
+      "label": "幅度·大腿·没抬高·明显",
+      "phrases": [
+        "腿再抬高一点，往上够到标准的高度，别抬一半。",
+        "大腿抬得偏低，往上多提一截，抬到位动作才有劲。"
+      ]
+    },
+    {
+      "key": "amplitude|torso|under|minor",
+      "error_class": "amplitude", "body_part": "torso", "direction": "under", "severity": "minor",
+      "label": "幅度·上身·起伏不够·轻微",
+      "phrases": [
+        "身体的起伏差一点，再多倾一点点就对味了。",
+        "上身再多送一丢丢，起伏做满一点就更像了。"
+      ]
+    },
+    {
+      "key": "amplitude|torso|under|moderate",
+      "error_class": "amplitude", "body_part": "torso", "direction": "under", "severity": "moderate",
+      "label": "幅度·上身·起伏不够·明显",
+      "phrases": [
+        "上半身再往下压一点，弯到标准那个幅度，别怕放开。",
+        "上身的起伏太小，胸口大方地送出去，幅度做满看着才舒展。"
+      ]
+    },
+    {
+      "key": "amplitude|hip|under|moderate",
+      "error_class": "amplitude", "body_part": "hip", "direction": "under", "severity": "moderate",
+      "label": "幅度·胯·没顶到·明显",
+      "phrases": [
+        "胯再往前顶一点，把这个律动做满，胯到位整个动作就活了。",
+        "胯的幅度小了点，放开胯大方地送出去，别含着。",
+        "胯没顶够，往外多送一档，律动清楚了才带感。"
+      ]
+    },
+    {
+      "key": "amplitude|hip|under|major",
+      "error_class": "amplitude", "body_part": "hip", "direction": "under", "severity": "major",
+      "label": "幅度·胯·没顶到·严重",
+      "phrases": [
+        "胯几乎没动，大胆地把胯甩出去、顶出去，放开了才有味道。",
+        "胯差得比较多，别端着身子，让胯明确地送到位。"
+      ]
+    },
+    {
+      "key": "amplitude|hip|over|moderate",
+      "error_class": "amplitude", "body_part": "hip", "direction": "over", "severity": "moderate",
+      "label": "幅度·胯·过大·明显",
+      "phrases": [
+        "胯甩得有点过，收一点幅度，跟标准一样点到即可。",
+        "胯的动作太大了，往回收一档，稳住重心更好看。"
+      ]
+    },
+    {
+      "key": "amplitude|shoulder|over|moderate",
+      "error_class": "amplitude", "body_part": "shoulder", "direction": "over", "severity": "moderate",
+      "label": "幅度·肩·耸太高·明显",
+      "phrases": [
+        "肩膀耸起来了，往下沉一沉、放松，脖子拉长人就精神了。",
+        "肩别提那么高，沉下来放平，肩一松线条立马干净。"
+      ]
+    },
+    {
+      "key": "amplitude|head_neck|under|moderate",
+      "error_class": "amplitude", "body_part": "head_neck", "direction": "under", "severity": "moderate",
+      "label": "幅度·头颈·幅度不够·明显",
+      "phrases": [
+        "头的动作太小，甩/转的时候幅度再大一点，明确地送出去。",
+        "头点得不够，再多带一点，跟着音乐把头的动作做清楚。"
+      ]
+    },
+    {
+      "key": "amplitude|ankle_foot|under|moderate",
+      "error_class": "amplitude", "body_part": "ankle_foot", "direction": "under", "severity": "moderate",
+      "label": "幅度·脚·脚背没绷·明显",
+      "phrases": [
+        "脚背没绷起来，脚尖往下压、绷直，末端交代清楚线条才完整。",
+        "脚踝松着的，把脚背绷满、脚尖点出去，细节到位更精致。"
+      ]
+    },
+
+    {
+      "key": "sequence_timing|waist|wrong_lead|moderate",
+      "error_class": "sequence_timing", "body_part": "waist", "direction": "wrong_lead", "severity": "moderate",
+      "label": "发力顺序·腰·该用腰带手·明显",
+      "phrases": [
+        "这里别光靠手甩，先用腰发力、再带着手出去，力从身体中间走出来才不飘。",
+        "动作该从腰开始带，你直接甩手了——让腰先动、手跟着走，会顺很多。",
+        "发力顺序反了，先沉腰、再送手，别用胳膊硬抡。"
+      ]
+    },
+    {
+      "key": "sequence_timing|waist|wrong_lead|major",
+      "error_class": "sequence_timing", "body_part": "waist", "direction": "wrong_lead", "severity": "major",
+      "label": "发力顺序·腰·该用腰带手·严重",
+      "phrases": [
+        "整段都在用手臂较劲，腰没参与——先让腰转起来带动全身，手只是跟着甩出去。",
+        "力全用在胳膊上了，试着把发力挪到腰腹，腰一带，动作立刻有根有劲。"
+      ]
+    },
+    {
+      "key": "sequence_timing|torso|wrong_lead|moderate",
+      "error_class": "sequence_timing", "body_part": "torso", "direction": "wrong_lead", "severity": "moderate",
+      "label": "发力顺序·上身·核心先起·明显",
+      "phrases": [
+        "上半身的动作让核心先起，别用脖子和肩膀较劲，力从肚子里出来更稳。",
+        "别用肩膀硬顶，让胸腔和核心先动，上身跟着走会自然很多。"
+      ]
+    },
+    {
+      "key": "sequence_timing|hip|wrong_lead|moderate",
+      "error_class": "sequence_timing", "body_part": "hip", "direction": "wrong_lead", "severity": "moderate",
+      "label": "发力顺序·胯·从胯先走·明显",
+      "phrases": [
+        "这个律动从胯先走，膝盖和上身跟着松下来，别整个身子一起硬顶。",
+        "让胯带头启动，腿和上身顺着放松跟上，动作就有弹性了。"
+      ]
+    },
+    {
+      "key": "sequence_timing|arm|wrong_lead|moderate",
+      "error_class": "sequence_timing", "body_part": "arm", "direction": "wrong_lead", "severity": "moderate",
+      "label": "发力顺序·手臂·甩到底再收·明显",
+      "phrases": [
+        "手甩出去要甩到底再收回来，别半路收力，甩透了才干脆。",
+        "胳膊别中途泄劲，一下送到位、到点再收，动作就利索了。"
+      ]
+    },
+    {
+      "key": "sequence_timing|whole|disconnected|moderate",
+      "error_class": "sequence_timing", "body_part": "whole", "direction": "disconnected", "severity": "moderate",
+      "label": "衔接·整体·卡顿·明显",
+      "phrases": [
+        "两个动作之间接得有点卡，中间别停死，让它顺下来连成一条线。",
+        "衔接这里断了一下，把上一个动作的劲儿顺势带到下一个，别一顿一顿的。",
+        "过渡不太顺，动作和动作之间接住劲、别断，整段就流畅了。"
+      ]
+    },
+    {
+      "key": "sequence_timing|whole|disconnected|minor",
+      "error_class": "sequence_timing", "body_part": "whole", "direction": "disconnected", "severity": "minor",
+      "label": "衔接·整体·卡顿·轻微",
+      "phrases": [
+        "衔接差一点点顺，过渡时松一口气、别绷太紧就连上了。",
+        "接得快到位了，中间再顺一点点，别有小停顿。"
+      ]
+    },
+    {
+      "key": "sequence_timing|whole|wrong_lead|moderate",
+      "error_class": "sequence_timing", "body_part": "whole", "direction": "wrong_lead", "severity": "moderate",
+      "label": "发力顺序·整体·往下沉扎根·明显",
+      "phrases": [
+        "发力再往下沉一点，脚下扎稳了，动作才有根，不会飘在上面。",
+        "重心往下压，力量往地里走，站稳了动作才有分量。"
+      ]
+    },
+
+    {
+      "key": "angle_orientation|arm|too_low|moderate",
+      "error_class": "angle_orientation", "body_part": "arm", "direction": "too_low", "severity": "moderate",
+      "label": "角度·手臂·偏低·明显（该斜上却偏平）",
+      "phrases": [
+        "手臂的角度平了点，再往上斜一些，抬到大概斜上 45° 那个方向。",
+        "这条胳膊方向偏低，往上抬一点、斜出去，对齐标准的角度。"
+      ]
+    },
+    {
+      "key": "angle_orientation|arm|too_low|minor",
+      "error_class": "angle_orientation", "body_part": "arm", "direction": "too_low", "severity": "minor",
+      "label": "角度·手臂·偏低·轻微",
+      "phrases": [
+        "手臂角度差一点点，再往上斜一丢丢就对齐了。",
+        "胳膊方向就差一点，微微往上抬一点角度即可。"
+      ]
+    },
+    {
+      "key": "angle_orientation|arm|too_high|moderate",
+      "error_class": "angle_orientation", "body_part": "arm", "direction": "too_high", "severity": "moderate",
+      "label": "角度·手臂·偏高·明显",
+      "phrases": [
+        "手举得比标准高了些，稍微往下压一点角度，斜着打出去就对了。",
+        "胳膊角度偏高，往下收一点，对准标准那个斜度。"
+      ]
+    },
+    {
+      "key": "angle_orientation|arm|too_in|moderate",
+      "error_class": "angle_orientation", "body_part": "arm", "direction": "too_in", "severity": "moderate",
+      "label": "角度·手臂·偏内·明显",
+      "phrases": [
+        "手臂太往身前收了，往外打开一点，让胳膊朝外侧伸出去。",
+        "手位偏里了，往外侧多送一点，打开角度线条更舒展。"
+      ]
+    },
+    {
+      "key": "angle_orientation|torso|too_front|moderate",
+      "error_class": "angle_orientation", "body_part": "torso", "direction": "too_front", "severity": "moderate",
+      "label": "角度·上身·正对（该侧对）·明显",
+      "phrases": [
+        "身体正对镜头了，标准是侧着的——转过去一点，用侧身对着前面。",
+        "这里要侧身，你正对着，把身体拧过去大约侧 45°，线条更立体。"
+      ]
+    },
+    {
+      "key": "angle_orientation|torso|over_turned|moderate",
+      "error_class": "angle_orientation", "body_part": "torso", "direction": "over_turned", "severity": "moderate",
+      "label": "角度·上身·转过头（该正对）·明显",
+      "phrases": [
+        "身体转过头了，往回正一点，正面对着前方。",
+        "侧太多了，把身子转回来一些，朝正前方对齐标准。"
+      ]
+    },
+    {
+      "key": "angle_orientation|head_neck|too_low|moderate",
+      "error_class": "angle_orientation", "body_part": "head_neck", "direction": "too_low", "severity": "moderate",
+      "label": "角度·头·低头·明显",
+      "phrases": [
+        "头低下去了，抬起来一点、往前看，人就立起来了。",
+        "下巴收太多，把头抬正、眼神往前送，气场就有了。"
+      ]
+    },
+    {
+      "key": "angle_orientation|head_neck|wrong_dir|moderate",
+      "error_class": "angle_orientation", "body_part": "head_neck", "direction": "wrong_dir", "severity": "moderate",
+      "label": "角度·头·朝向不对·明显",
+      "phrases": [
+        "头的朝向差了点，跟着标准把下巴的方向摆对，眼神跟出去。",
+        "头偏错方向了，转到标准那一侧，头到位表情才有戏。"
+      ]
+    },
+    {
+      "key": "angle_orientation|hip|too_in|moderate",
+      "error_class": "angle_orientation", "body_part": "hip", "direction": "too_in", "severity": "moderate",
+      "label": "角度·胯·内扣·明显",
+      "phrases": [
+        "胯有点往里扣，把胯摆正、稍微往外送，重心压稳。",
+        "骨盆往里夹了，胯放正一点，别内收，站稳了更有型。"
+      ]
+    },
+    {
+      "key": "angle_orientation|knee_thigh|too_in|moderate",
+      "error_class": "angle_orientation", "body_part": "knee_thigh", "direction": "too_in", "severity": "moderate",
+      "label": "角度·膝·内扣·明显",
+      "phrases": [
+        "膝盖往里夹了，让膝盖对着脚尖的方向，别内扣。",
+        "膝盖内扣了，打开对齐脚尖，腿的方向顺了才稳。"
+      ]
+    },
+    {
+      "key": "angle_orientation|ankle_foot|wrong_dir|moderate",
+      "error_class": "angle_orientation", "body_part": "ankle_foot", "direction": "wrong_dir", "severity": "moderate",
+      "label": "角度·脚·脚尖方向·明显",
+      "phrases": [
+        "脚尖的方向差了点，跟着标准把脚尖转到该指的方向。",
+        "脚的朝向不对，脚尖对准标准那个角度，下盘就稳了。"
+      ]
+    },
+    {
+      "key": "angle_orientation|shoulder|tilt|moderate",
+      "error_class": "angle_orientation", "body_part": "shoulder", "direction": "tilt", "severity": "moderate",
+      "label": "角度·肩·肩线歪·明显",
+      "phrases": [
+        "两边肩膀不在一条线上，把高的那边沉下来，让肩膀端平。",
+        "肩线歪了，平一平两肩，端正了上身才稳。"
+      ]
+    },
+
+    {
+      "key": "rhythm|whole|lag|moderate",
+      "error_class": "rhythm", "body_part": "whole", "direction": "lag", "severity": "moderate",
+      "label": "节奏·整体·慢半拍·明显",
+      "phrases": [
+        "这个点你比音乐慢了半拍，动作提前一点、卡在鼓点上，干脆地砸下去。",
+        "你慢了一点点，跟着重拍走，点上就要到，别拖。"
+      ]
+    },
+    {
+      "key": "rhythm|whole|lag|minor",
+      "error_class": "rhythm", "body_part": "whole", "direction": "lag", "severity": "minor",
+      "label": "节奏·整体·慢半拍·轻微",
+      "phrases": [
+        "就差一丁点，动作再往前赶一点就正好卡上拍了。",
+        "快到点了，稍微提一点点速度就跟上音乐了。"
+      ]
+    },
+    {
+      "key": "rhythm|whole|ahead|moderate",
+      "error_class": "rhythm", "body_part": "whole", "direction": "ahead", "severity": "moderate",
+      "label": "节奏·整体·抢拍·明显",
+      "phrases": [
+        "你抢拍了，稍微等一下音乐，卡在正拍上再出。",
+        "动作出早了，压住一点、等到点上再发，卡准了才有力。"
+      ]
+    },
+    {
+      "key": "rhythm|whole|hold|moderate",
+      "error_class": "rhythm", "body_part": "whole", "direction": "hold", "severity": "moderate",
+      "label": "节奏·整体·定格没停住·明显",
+      "phrases": [
+        "这个定格没停住，卡到点上要顿一下、定住，别马上散掉。",
+        "造型一到位就散了，在点上多停半拍、稳住，定得住才干净利落。"
+      ]
+    },
+    {
+      "key": "rhythm|arm|lag|moderate",
+      "error_class": "rhythm", "body_part": "arm", "direction": "lag", "severity": "moderate",
+      "label": "节奏·手臂·慢半拍·明显",
+      "phrases": [
+        "手上的点慢了半拍，手再提前一点、跟着鼓点一起到。",
+        "手甩得偏晚，卡在拍子上把手打出去，点就清楚了。"
+      ]
+    }
+  ],
+
+  "fallbacks": [
+    {
+      "key": "missing_extra|*|missed|*",
+      "label": "漏做·兜底",
+      "phrases": [
+        "这里标准有个动作你没做，先照着补上，做出来就赢一半了。",
+        "少了这一下，别跳过，跟着标准把它加回来。"
+      ]
+    },
+    {
+      "key": "missing_extra|*|extra|*",
+      "label": "多做·兜底",
+      "phrases": [
+        "这拍你多做了个动作，标准里没有——去掉它反而更干净。",
+        "有个多余的小动作，删掉，别自己加戏，跟着原编排走。"
+      ]
+    },
+    {
+      "key": "amplitude|*|under|*",
+      "label": "幅度不足·兜底",
+      "phrases": [
+        "这个动作差点意思，再往标准的幅度做满一点，别缩着。",
+        "延展再大方一些，往到位的位置多送一点，看着就舒展了。"
+      ]
+    },
+    {
+      "key": "amplitude|*|over|*",
+      "label": "幅度过大·兜底",
+      "phrases": [
+        "幅度做得有点过，往回收一档，跟标准一样点到为止。",
+        "动作抡太大了，收小一点，稳住幅度才干净。"
+      ]
+    },
+    {
+      "key": "sequence_timing|*|wrong_lead|*",
+      "label": "发力顺序·兜底",
+      "phrases": [
+        "发力顺序有点乱，让身体中段先带动，四肢跟着走，力从中间出更稳。",
+        "别用局部硬使劲，先让核心/腰启动，带着动作出去会顺很多。"
+      ]
+    },
+    {
+      "key": "sequence_timing|*|disconnected|*",
+      "label": "衔接·兜底",
+      "phrases": [
+        "动作之间接得有点卡，中间别停死，顺下来连成一条线。",
+        "过渡断了一下，把上一个动作的劲带到下一个，别一顿一顿的。"
+      ]
+    },
+    {
+      "key": "angle_orientation|*|*|*",
+      "label": "角度朝向·兜底",
+      "phrases": [
+        "这里的角度/朝向和标准差了点，对照着把方向调过去就对齐了。",
+        "方向偏了一点，跟着标准把角度摆正，线条就顺了。"
+      ]
+    },
+    {
+      "key": "rhythm|*|*|*",
+      "label": "节奏·兜底",
+      "phrases": [
+        "这个点没卡准，跟着鼓点走，到点就干脆地做出来。",
+        "节奏差了一点，贴着音乐的重拍出动作，卡上了才利落。"
+      ]
+    }
+  ]
+}
