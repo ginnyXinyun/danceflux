@@ -7,12 +7,16 @@ import PhotosUI
 // shows up once there's something to play back.
 
 struct ImportView: View {
+    /// The dance picked on the home spiral, if any — pre-fills the "标准视频" slot as the reference.
+    var standardName: String? = nil
     var onStart: () -> Void
 
     @State private var yourVideo: PhotosPickerItem?
     @State private var refVideo: PhotosPickerItem?
 
-    private var bothChosen: Bool { yourVideo != nil && refVideo != nil }
+    /// The reference is satisfied either by picking a video or by arriving with a chosen dance.
+    private var refReady: Bool { refVideo != nil || standardName != nil }
+    private var bothChosen: Bool { yourVideo != nil && refReady }
 
     var body: some View {
         ZStack {
@@ -37,7 +41,7 @@ struct ImportView: View {
                         PickerCard(role: .you, chosen: yourVideo != nil)
                     }
                     PhotosPicker(selection: $refVideo, matching: .videos) {
-                        PickerCard(role: .standard, chosen: refVideo != nil)
+                        PickerCard(role: .standard, chosen: refReady, presetName: standardName)
                     }
                 }
 
@@ -75,11 +79,16 @@ private struct PickerCard: View {
     enum Role { case you, standard }
     let role: Role
     let chosen: Bool
+    /// When the standard came from the home spiral, name it here instead of the generic hint.
+    var presetName: String? = nil
 
     private var accent: Color { role == .you ? Palette.you : Palette.std }
     private var soft: Color { role == .you ? Palette.youSoft : Palette.stdSoft }
     private var title: String { role == .you ? "你的视频" : "标准视频" }
-    private var hint: String { role == .you ? "你的翻跳 / 练习片段" : "原版 / 想对齐的那条" }
+    private var hint: String {
+        if role == .standard, let presetName { return "已选『\(presetName)』· 抖音热舞" }
+        return role == .you ? "你的翻跳 / 练习片段" : "原版 / 想对齐的那条"
+    }
     private var glyph: String { role == .you ? "person.fill" : "star.fill" }
 
     var body: some View {

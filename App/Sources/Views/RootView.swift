@@ -2,25 +2,34 @@ import SwiftUI
 
 // MARK: - Flow
 //
-// 导入 → 分析中 → (NavigationStack) 结果总览 → 看这段. The whole app is locked to `.light`: the
-// product palette is fixed and the only darkness is the deliberate stage.
+// 主页(螺旋选一支) → 导入 → 分析中 → (NavigationStack) 结果总览 → 看这段. The home is a deliberate dark
+// stage; everything after it is the bright, `.light`-locked product (its palette is fixed and the
+// only darkness there is the playback stage).
 
 struct RootView: View {
-    private enum Phase { case importing, analyzing, results }
-    @State private var phase: Phase = .importing
+    private enum Phase { case home, importing, analyzing, results }
+    @State private var phase: Phase = .home
+
+    /// The dance chosen on the home spiral, carried into the flow as the "standard source".
+    @State private var selectedDance: String? = nil
 
     var body: some View {
         Group {
             switch phase {
+            case .home:
+                HomeView(onPick: { name in
+                    selectedDance = name
+                    phase = .importing
+                })
             case .importing:
-                ImportView(onStart: { phase = .analyzing })
+                ImportView(standardName: selectedDance, onStart: { phase = .analyzing })
             case .analyzing:
                 AnalyzingView(onDone: { phase = .results })
             case .results:
-                ResultFlow(onRestart: { phase = .importing })
+                ResultFlow(onRestart: { phase = .home })
             }
         }
-        .preferredColorScheme(.light)
+        .preferredColorScheme(phase == .home ? .dark : .light)
     }
 }
 
