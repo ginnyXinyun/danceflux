@@ -20,6 +20,9 @@ struct RootView: View {
                 HomeView(onPick: { name in
                     selectedDance = name
                     phase = .importing
+                }, onUploadOwn: {
+                    selectedDance = nil
+                    phase = .importing
                 })
             case .importing:
                 ImportView(standardName: selectedDance, onStart: { phase = .analyzing })
