@@ -16,7 +16,7 @@ struct ResultOverviewView: View {
 
     var body: some View {
         ZStack {
-            Palette.bg.ignoresSafeArea()
+            LightAmbience()
 
             VStack(spacing: 0) {
                 TopBar(title: MockData.sessionTitle,
@@ -159,12 +159,7 @@ private struct ProblemRow: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .background(
-            RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.surface)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Palette.border, lineWidth: 1)
-        )
+        .softCard(radius: 18)
     }
 }
 

@@ -20,7 +20,7 @@ struct ImportView: View {
 
     var body: some View {
         ZStack {
-            Palette.bg.ignoresSafeArea()
+            LightAmbience()
 
             VStack(alignment: .leading, spacing: 0) {
                 // Wordmark / intro.
@@ -58,6 +58,7 @@ struct ImportView: View {
                             RoundedRectangle(cornerRadius: 20, style: .continuous)
                                 .fill(Palette.text)
                         )
+                        .shadow(color: Palette.cardShadow, radius: 16, y: 10)
                 }
                 .buttonStyle(.plain)
 
@@ -117,12 +118,10 @@ private struct PickerCard: View {
             }
         }
         .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Palette.surface)
-        )
+        .softCard()
         .overlay(
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .stroke(chosen ? accent.opacity(0.5) : Palette.border, lineWidth: 1.5)
+                .stroke(chosen ? accent.opacity(0.55) : .clear, lineWidth: 2)
         )
     }
 }

@@ -20,7 +20,7 @@ struct AnalyzingView: View {
 
     var body: some View {
         ZStack {
-            Palette.bg.ignoresSafeArea()
+            LightAmbience()
 
             VStack(spacing: 30) {
                 Spacer()

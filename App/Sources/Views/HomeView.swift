@@ -1,28 +1,33 @@
 import SwiftUI
+import QuartzCore
 
-// MARK: - Screen · 主页(完整暗色主页 + 螺旋选择器版块)
+// MARK: - Screen · 主页(明亮统一版 + 螺旋选择器版块)
 //
-// The app's home — one fixed screen, all dark. It is *not* just the spiral anymore: the spiral is now a
-// single section sitting in the middle ~55–60% of the height, wrapped in a proper page:
+// The app's home — one bright screen. The spiral is one section sitting in the middle of a proper page:
 //
 //   · nav        — glowing orb + 对帧 wordmark + avatar dot (kept clear of the status bar)
 //   · title      — small eyebrow「选一支来跳」+ big「今天想练哪支?」
-//   · spiral     — the 3D deck of 12 dance covers, unchanged interaction (drag to rotate, tap to front,
-//                  front card highlighted). Horizontal drag only; the page itself never scrolls.
-//   · CTA        — the centered card's name + a white pill「选『XXX』来跳 →」+ a secondary upload link
+//   · spiral     — the 3D deck of 12 dance covers (drag to rotate, tap to front, front card highlighted).
+//   · CTA        — the centered card's name + a dark pill「选『XXX』来跳 →」+ a secondary upload link
 //   · tab bar    — 选舞 / 进度 / 我的 (选舞 active) — placeholders
 //
-// Behind everything is a restrained dark "atmosphere": a few slow, dim, blurred frame-streams + soft
-// colour glows, borrowed from the promo page but slowed right down so it never fights the cards or text.
+// Behind everything is the shared bright `LightAmbience`.
 //
-// The whole screen owns its own dark palette (RootView locks .home to `.dark`).
+// SPIRAL DRIVE (why CADisplayLink, not withAnimation):
+// The spiral is an *open* helix — each card's `rel` folds at the far back (the loop seam), where x flips
+// left/right and y jumps top↔bottom. The prototype hides that instant fold behind opacity≈0 because it
+// redraws every frame with no interpolation. SwiftUI's `withAnimation` instead interpolates a modifier
+// from its *start* value to its *end* value, so a folding card gets animated as a 0.5s diagonal *fly*
+// across the screen at the seam. Fix: drive `position` continuously from a CADisplayLink (a rAF clone).
+// Transforms then follow `position` every frame with no implicit interpolation, so the fold is an
+// invisible one-frame jump at opacity≈0 again — smooth through the loop, drag / glide / snap alike.
 
 // MARK: - Local palette
 
 private enum Home {
-    static let ink   = Color(hex: 0xF3F5FA)
-    static let muted = Color(hex: 0x8A93A6)
-    static let dim   = Color(hex: 0x565D6B)
+    static let ink   = Palette.text
+    static let muted = Palette.muted
+    static let dim   = Color(hex: 0xAAB2BE)
 
     /// Cards on screen.
     static let count = 12
@@ -60,6 +65,97 @@ private let covers: [DanceCover] = [
     .init(id: 11, name: "Sugar Rush", fill: .linear(160, [0xFF9A9E, 0xA18CD1])),
 ]
 
+// MARK: - Spiral motion driver
+//
+// Owns `position` and advances it every display frame (drag → direct, glide/snap/intro → exponential
+// approach toward a target). Because the deck reads `position` each frame with no `withAnimation`, the
+// helix fold at the loop seam stays an invisible one-frame jump instead of an interpolated fly-across.
+
+private final class SpiralMotion: NSObject, ObservableObject {
+    @Published private(set) var position: Double
+
+    var reduceMotion = false
+
+    private let n: Int
+    private var target: Double? = nil
+    private var dragging = false
+    private var dragBase: Double = 0
+
+    private var link: CADisplayLink?
+    private var lastT: CFTimeInterval = 0
+
+    init(n: Int, start: Double) {
+        self.n = n
+        self.position = start
+        super.init()
+    }
+
+    func begin() {
+        guard link == nil else { return }
+        let l = CADisplayLink(target: self, selector: #selector(step(_:)))
+        l.add(to: .main, forMode: .common)
+        link = l
+        lastT = CACurrentMediaTime()
+    }
+
+    func stop() {
+        link?.invalidate()
+        link = nil
+    }
+
+    var isDragging: Bool { dragging }
+
+    /// Ease to an absolute position (intro, snap-to-card, glide end).
+    func ease(to p: Double) {
+        if reduceMotion { position = p; target = nil; return }
+        target = p
+    }
+
+    func beginDrag() {
+        dragging = true
+        target = nil
+        dragBase = position
+    }
+
+    func drag(translationX: Double, stepPx: CGFloat) {
+        guard stepPx > 0 else { return }
+        position = dragBase - Double(translationX) / Double(stepPx)
+    }
+
+    func endDrag(predictedTranslationX: Double, stepPx: CGFloat) {
+        dragging = false
+        guard stepPx > 0 else { return }
+        // `predictedEndTranslation` already carries the flick's inertia; glide there smoothly.
+        ease(to: dragBase - Double(predictedTranslationX) / Double(stepPx))
+    }
+
+    /// Snap card `i` to dead-centre along the shortest path. `position` stays a continuous stream, so the
+    /// seam fold (if the path crosses it) happens hidden in the far back, never as a visible jump.
+    func snap(toIndex i: Int) {
+        var delta = (Double(i) - position).truncatingRemainder(dividingBy: Double(n))
+        if delta >  Double(n) / 2 { delta -= Double(n) }
+        if delta < -Double(n) / 2 { delta += Double(n) }
+        ease(to: position + delta)
+    }
+
+    @objc private func step(_ link: CADisplayLink) {
+        let now = link.timestamp
+        var dt = now - lastT
+        lastT = now
+        if dt <= 0 { return }
+        dt = min(dt, 0.05)
+
+        guard !dragging else { return }   // the finger drives `position` directly
+        guard let t = target else { return }   // idle: don't touch/publish `position`
+
+        position += (t - position) * min(1, dt * 6.0)
+        if abs(t - position) < 0.0015 {
+            position = t
+            target = nil
+        }
+    }
+}
+
 // MARK: - HomeView
 
 struct HomeView: View {
@@ -70,9 +166,7 @@ struct HomeView: View {
     /// Fired by the secondary link「传我自己的标准视频」— enter the flow with no preset dance.
     var onUploadOwn: () -> Void = {}
 
-    /// Logical spiral position. `position` == which card index sits dead-center (front). Not wrapped
-    /// while animating, so eased moves never jump across the seam; layout folds it mod N.
-    @State private var position: Double = -2.0   // starts wound back; springs to 0 on appear
+    @StateObject private var motion = SpiralMotion(n: Home.count, start: -2.0)
     @State private var deckOpacity: Double = 0
     @State private var hasInteracted = false
 
@@ -82,7 +176,7 @@ struct HomeView: View {
 
     /// The centered card index (the one the CTA names + highlights).
     private var frontIndex: Int {
-        let r = Int(position.rounded())
+        let r = Int(motion.position.rounded())
         return ((r % n) + n) % n
     }
 
@@ -92,11 +186,10 @@ struct HomeView: View {
 
             // The spiral is just one section now — it flexes to fill the middle of the page
             // (~55–60% of the height between the nav and the CTA).
-            SpiralDeck(position: $position,
+            SpiralDeck(motion: motion,
                        hasInteracted: $hasInteracted,
                        deckOpacity: deckOpacity,
-                       frontIndex: frontIndex,
-                       reduceMotion: reduceMotion)
+                       frontIndex: frontIndex)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
             ctaBlock
@@ -104,9 +197,19 @@ struct HomeView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .safeAreaInset(edge: .top, spacing: 0) { navBar }
         .safeAreaInset(edge: .bottom, spacing: 0) { tabBar }
-        .background { AmbientBackdrop(reduceMotion: reduceMotion).ignoresSafeArea() }
-        .background(Color.black.ignoresSafeArea())
-        .onAppear(perform: animateIn)
+        .background { LightAmbience(motion: true, reduceMotion: reduceMotion) }
+        .background(Palette.bg.ignoresSafeArea())
+        .onAppear {
+            motion.reduceMotion = reduceMotion
+            motion.begin()
+            motion.ease(to: 0)                 // spring from the wound-back start
+            if reduceMotion {
+                deckOpacity = 1
+            } else {
+                withAnimation(.easeOut(duration: 0.6)) { deckOpacity = 1 }
+            }
+        }
+        .onDisappear { motion.stop() }
     }
 
     // MARK: Nav (kept clear of the status bar via .safeAreaInset)
@@ -121,13 +224,13 @@ struct HomeView: View {
             Spacer()
             // Avatar dot.
             Circle()
-                .fill(RadialGradient(colors: [Color(hex: 0x2A2F6B), Color(hex: 0x0B0D12)],
-                                     center: UnitPoint(x: 0.5, y: 0.35), startRadius: 0, endRadius: 18))
+                .fill(Palette.surface)
                 .frame(width: 30, height: 30)
-                .overlay(Circle().stroke(.white.opacity(0.16), lineWidth: 1))
+                .overlay(Circle().stroke(Palette.border, lineWidth: 1))
                 .overlay(Image(systemName: "person.fill")
                     .font(.system(size: 12))
                     .foregroundStyle(Home.muted))
+                .shadow(color: Palette.cardShadow, radius: 6, y: 3)
         }
         .padding(.horizontal, 22)
         .padding(.top, 10)
@@ -181,11 +284,11 @@ struct HomeView: View {
                     Text("『\(covers[frontIndex].name)』").font(.rounded(16, .heavy))
                     Text("来跳 →").font(.rounded(16, .semibold))
                 }
-                .foregroundStyle(.black)
+                .foregroundStyle(.white)
                 .padding(.horizontal, 26)
                 .padding(.vertical, 15)
-                .background(Capsule().fill(.white))
-                .shadow(color: Color(hex: 0x8FA6E6, alpha: 0.28), radius: 18, y: 8)
+                .background(Capsule().fill(Palette.text))
+                .shadow(color: Palette.you.opacity(0.28), radius: 16, y: 8)
                 .animation(.easeInOut(duration: 0.18), value: frontIndex)
             }
             .buttonStyle(.plain)
@@ -194,7 +297,6 @@ struct HomeView: View {
                 Text("或 · 传我自己的标准视频")
                     .font(.system(size: 13))
                     .foregroundStyle(Home.muted)
-                    .underline(false)
             }
             .buttonStyle(.plain)
         }
@@ -212,22 +314,9 @@ struct HomeView: View {
         }
         .padding(.top, 12)
         .padding(.bottom, 6)
+        .background(Palette.bg.opacity(0.85))
         .overlay(alignment: .top) {
-            Rectangle().fill(.white.opacity(0.06)).frame(height: 1)
-        }
-    }
-
-    // MARK: Interaction
-
-    private func animateIn() {
-        if reduceMotion {
-            position = 0
-            deckOpacity = 1
-            return
-        }
-        withAnimation(.easeOut(duration: 0.95)) {
-            position = 0
-            deckOpacity = 1
+            Rectangle().fill(Palette.border).frame(height: 1)
         }
     }
 }
@@ -246,25 +335,21 @@ private struct TabItem: View {
             Text(title)
                 .font(.system(size: 10.5, weight: active ? .semibold : .regular))
         }
-        .foregroundStyle(active ? Home.ink : Home.dim)
+        .foregroundStyle(active ? Palette.you : Home.dim)
         .frame(maxWidth: .infinity)
     }
 }
 
 // MARK: - SpiralDeck
 //
-// The spiral section. Owns the drag gesture and tap-to-front, mutating the shared `position`. The math
-// is 1:1 with the verified prototype (see `CardMetrics`) — only the *region* it lays out in shrank from
-// the full screen to this section, so `geo.size` here is the section, not the screen.
+// The spiral section. Reads `motion.position` each frame and lays the deck out with `CardMetrics` (math
+// 1:1 with the verified prototype). Drag / tap talk to `motion`; the display link does the advancing.
 
 private struct SpiralDeck: View {
-    @Binding var position: Double
+    @ObservedObject var motion: SpiralMotion
     @Binding var hasInteracted: Bool
     let deckOpacity: Double
     let frontIndex: Int
-    let reduceMotion: Bool
-
-    @State private var dragBase: Double? = nil
 
     private var n: Int { Home.count }
 
@@ -284,7 +369,7 @@ private struct SpiralDeck: View {
 
             ZStack {
                 ForEach(covers) { cover in
-                    let m = CardMetrics(index: cover.id, position: position,
+                    let m = CardMetrics(index: cover.id, position: motion.position,
                                         n: n, R: R, focal: focal, yStep: yStep)
                     CoverCard(cover: cover, cardW: cardW, cardH: cardH,
                               isFront: cover.id == frontIndex, brightness: m.norm)
@@ -294,41 +379,30 @@ private struct SpiralDeck: View {
                         .opacity(m.opacity)
                         .position(x: originX + m.sx * m.scale, y: originY + m.sy * m.scale)
                         .zIndex(m.z)
-                        .onTapGesture { bringToFront(cover.id) }
+                        .onTapGesture {
+                            if !hasInteracted { hasInteracted = true }
+                            motion.snap(toIndex: cover.id)
+                        }
                 }
             }
             .frame(width: W, height: H)
             .opacity(deckOpacity)
             .contentShape(Rectangle())
-            .gesture(dragGesture(stepPx: stepPx))
+            .gesture(
+                DragGesture(minimumDistance: 2)
+                    .onChanged { value in
+                        if !motion.isDragging {
+                            motion.beginDrag()
+                            if !hasInteracted { hasInteracted = true }
+                        }
+                        motion.drag(translationX: value.translation.width, stepPx: stepPx)
+                    }
+                    .onEnded { value in
+                        motion.endDrag(predictedTranslationX: value.predictedEndTranslation.width,
+                                       stepPx: stepPx)
+                    }
+            )
         }
-    }
-
-    private func dragGesture(stepPx: CGFloat) -> some Gesture {
-        DragGesture(minimumDistance: 2)
-            .onChanged { value in
-                if dragBase == nil {
-                    dragBase = position
-                    if !hasInteracted { hasInteracted = true }
-                }
-                position = dragBase! - Double(value.translation.width / stepPx)
-            }
-            .onEnded { value in
-                let base = dragBase ?? position
-                // Inertial glide toward the predicted end, mirroring the prototype's vel decay.
-                let target = base - Double(value.predictedEndTranslation.width / stepPx)
-                dragBase = nil
-                withAnimation(.easeOut(duration: 0.55)) { position = target }
-            }
-    }
-
-    /// Animate the tapped card to dead-center along the shortest path (never crossing the seam).
-    private func bringToFront(_ i: Int) {
-        if !hasInteracted { hasInteracted = true }
-        var delta = (Double(i) - position).truncatingRemainder(dividingBy: Double(n))
-        if delta > Double(n) / 2 { delta -= Double(n) }
-        if delta < -Double(n) / 2 { delta += Double(n) }
-        withAnimation(.easeInOut(duration: 0.5)) { position += delta }
     }
 }
 
@@ -375,7 +449,7 @@ private struct CoverCard: View {
     let cardW: CGFloat
     let cardH: CGFloat
     let isFront: Bool
-    let brightness: Double   // norm: dims far cards toward black
+    let brightness: Double   // norm: fogs far cards toward the paper instead of toward black
 
     var body: some View {
         ZStack {
@@ -389,13 +463,13 @@ private struct CoverCard: View {
             RadialGradient(colors: [.white.opacity(0.22), .clear],
                            center: UnitPoint(x: 0.5, y: 0.08), startRadius: 0, endRadius: cardW * 0.75)
 
-            // Bottom scrim.
+            // Bottom scrim (keeps the white name legible on any cover).
             LinearGradient(stops: [.init(color: .clear, location: 0.54),
                                    .init(color: .black.opacity(0.72), location: 1)],
                            startPoint: .top, endPoint: .bottom)
 
-            // Distance darkening (CSS brightness() → black overlay).
-            Color.black.opacity(0.5 * (1 - brightness))
+            // Distance fog: far cards dissolve into the bright paper, not into black.
+            Palette.bg.opacity(0.62 * (1 - brightness))
 
             // Text + chips.
             VStack(alignment: .leading, spacing: 0) {
@@ -417,7 +491,7 @@ private struct CoverCard: View {
                 Text("抖音热舞")
                     .font(.readout(8.5))
                     .tracking(0.8)
-                    .foregroundStyle(Color(hex: 0xE8ECF4).opacity(0.82))
+                    .foregroundStyle(Color(hex: 0xF3F5FA).opacity(0.9))
                     .padding(.top, 3)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -428,11 +502,12 @@ private struct CoverCard: View {
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(isFront ? Color.white.opacity(0.55) : Color.white.opacity(0.14),
-                        lineWidth: isFront ? 1.5 : 1)
+                .stroke(isFront ? Color.white.opacity(0.85) : Color.white.opacity(0.28),
+                        lineWidth: isFront ? 2 : 1)
         )
-        .shadow(color: isFront ? Color(hex: 0x7896DC, alpha: 0.55) : Color.black.opacity(0.7),
-                radius: isFront ? 26 : 20, x: 0, y: isFront ? 18 : 16)
+        // Depth via soft cool-tinted shadow: the front card sits highest.
+        .shadow(color: Color(hex: 0x1B2540, alpha: isFront ? 0.34 : 0.16),
+                radius: isFront ? 30 : 16, x: 0, y: isFront ? 20 : 12)
     }
 }
 
@@ -463,163 +538,24 @@ private func linePoints(_ deg: Double) -> (UnitPoint, UnitPoint) {
             UnitPoint(x: 0.5 + dx / 2, y: 0.5 + dy / 2))
 }
 
-// MARK: - Ambient backdrop
-//
-// The dark "atmosphere" behind the whole page. Borrows the promo page's frame-stream + soft-glow motif,
-// but deliberately restrained: the streams are slow, dim and heavily blurred, the glows are large and
-// faint, and a vignette keeps the centre dark so the cards and text stay legible. Motion freezes under
-// Reduce Motion.
-
-private struct AmbientBackdrop: View {
-    let reduceMotion: Bool
-
-    var body: some View {
-        GeometryReader { geo in
-            let W = geo.size.width
-            let H = geo.size.height
-            ZStack {
-                Color.black
-
-                // Faint, static colour glows pooling in the corners.
-                SoftGlows(width: W, height: H)
-
-                // Slow, dim, blurred frame-stream — the promo motif, turned right down.
-                FrameStream(reduceMotion: reduceMotion)
-                    .blur(radius: 22)
-                    .opacity(0.55)
-                    .blendMode(.plusLighter)
-
-                // Faint grid, masked so it fades toward the edges.
-                Canvas { ctx, size in
-                    let step: CGFloat = 64
-                    var path = Path()
-                    var x: CGFloat = 0
-                    while x <= size.width { path.move(to: CGPoint(x: x, y: 0)); path.addLine(to: CGPoint(x: x, y: size.height)); x += step }
-                    var y: CGFloat = 0
-                    while y <= size.height { path.move(to: CGPoint(x: 0, y: y)); path.addLine(to: CGPoint(x: size.width, y: y)); y += step }
-                    ctx.stroke(path, with: .color(.white.opacity(0.03)), lineWidth: 1)
-                }
-                .mask(
-                    RadialGradient(stops: [.init(color: .black, location: 0.30),
-                                           .init(color: .clear, location: 0.85)],
-                                   center: UnitPoint(x: 0.5, y: 0.45),
-                                   startRadius: 0, endRadius: max(W, H) * 0.7)
-                )
-
-                // Vignette: darkens the corners, keeps the centre readable.
-                RadialGradient(stops: [.init(color: .clear, location: 0.50),
-                                       .init(color: .black.opacity(0.72), location: 1)],
-                               center: UnitPoint(x: 0.5, y: 0.42),
-                               startRadius: 0, endRadius: max(W, H) * 0.85)
-            }
-        }
-    }
-}
-
-/// A few large, faint, static radial glows — the "soft light" pooling behind the page.
-private struct SoftGlows: View {
-    let width: CGFloat
-    let height: CGFloat
-
-    var body: some View {
-        ZStack {
-            glow(Color(hex: 0x37C9A0), x: 0.14, y: 0.16, r: width * 0.95, op: 0.13)  // mint, top-left
-            glow(Color(hex: 0x7B6BFF), x: 0.92, y: 0.30, r: width * 0.95, op: 0.13)  // violet, right
-            glow(Color(hex: 0xFF6E85), x: 0.55, y: 1.02, r: width * 1.15, op: 0.11)  // coral, bottom
-        }
-        .blur(radius: 40)
-    }
-
-    private func glow(_ color: Color, x: CGFloat, y: CGFloat, r: CGFloat, op: Double) -> some View {
-        RadialGradient(colors: [color.opacity(op), .clear],
-                       center: UnitPoint(x: x, y: y), startRadius: 0, endRadius: r)
-    }
-}
-
-/// The frame-stream: soft vertical "frame" panels drifting toward the viewer in perspective. Same idea
-/// as the promo page's canvas, but ~1/3 the speed and drawn as soft glass so it reads as slow light.
-private struct FrameStream: View {
-    let reduceMotion: Bool
-
-    // Fixed lanes: x offset (fraction of width from centre), highlight + mid colours.
-    private static let lanes: [(x: CGFloat, hi: Color, mid: Color)] = [
-        (-0.34,  Color(hex: 0xD2FAF0), Color(hex: 0x5ADCC3)),  // mint
-        (-0.20,  Color(hex: 0xDED8FF), Color(hex: 0x9682F5)),  // violet
-        (-0.075, Color(hex: 0xFFD6CC), Color(hex: 0xFF768A)),  // coral
-        (0.075,  Color(hex: 0xFFECE2), Color(hex: 0xFFB6A0)),  // peach
-        (0.20,   Color(hex: 0xD2EBFF), Color(hex: 0x6CB4F5)),  // sky
-        (0.34,   Color(hex: 0xCAD8FF), Color(hex: 0x5C78F0)),  // blue
-    ]
-    private static let per = 2   // panels per lane
-
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)) { tl in
-            Canvas { ctx, size in
-                draw(ctx, size, tl.date.timeIntervalSinceReferenceDate)
-            }
-        }
-    }
-
-    private func draw(_ ctx: GraphicsContext, _ size: CGSize, _ time: Double) {
-        let W = size.width, H = size.height
-        guard W > 1, H > 1 else { return }
-        let focal = max(W * 0.6, 520)
-        let near = focal * 0.2
-        let far  = focal * 2.9
-        let vpY  = H * 0.34
-        let Wp   = W * 0.075
-        let Hp   = W * 0.62
-        let cycle = 46.0   // seconds for one panel to travel far → near (very slow)
-
-        for (li, lane) in Self.lanes.enumerated() {
-            for i in 0..<Self.per {
-                // Phase 0→1 over `cycle`, staggered per lane / index. Deterministic from time (no state).
-                let phase = ((time / cycle) + Double(li) * 0.13 + Double(i) / Double(Self.per))
-                    .truncatingRemainder(dividingBy: 1)
-                let z = far - CGFloat(phase) * (far - near)
-                let s = focal / z
-                let sx = W * 0.5 + lane.x * W * s
-                let w = Wp * s
-                let h = Hp * s
-                let topY = vpY + Hp * 0.04 * s
-                if w < 0.5 || topY > H { continue }
-
-                // Dim at both ends of the run, brightest in the middle (mirrors the promo fade curve).
-                let depth = (z - near) / (far - near)   // 1 far … 0 near
-                let fade = min(1, (1 - depth) * 1.2 + 0.22) * min(1, depth * 8 + 0.05)
-                let a = Double(fade) * 0.5
-
-                let rect = CGRect(x: sx - w / 2, y: topY, width: w, height: h)
-                let g = Gradient(stops: [
-                    .init(color: lane.hi.opacity(a * 0.9),  location: 0),
-                    .init(color: lane.mid.opacity(a * 0.7), location: 0.42),
-                    .init(color: lane.mid.opacity(0),       location: 1),
-                ])
-                let path = Path(roundedRect: rect, cornerRadius: max(2, w * 0.22))
-                ctx.fill(path, with: .linearGradient(
-                    g,
-                    startPoint: CGPoint(x: rect.midX, y: rect.minY),
-                    endPoint:   CGPoint(x: rect.midX, y: rect.maxY)))
-            }
-        }
-    }
-}
+// MARK: - Brand orb
 
 private struct Orb: View {
     var body: some View {
         Circle()
             .fill(
                 RadialGradient(stops: [.init(color: Color(hex: 0xD6FFE9), location: 0),
-                                       .init(color: Color(hex: 0x37C9A0), location: 0.32),
-                                       .init(color: Color(hex: 0x2A2F6B), location: 0.78)],
+                                       .init(color: Color(hex: 0x37C9A0), location: 0.34),
+                                       .init(color: Color(hex: 0x7E82F0), location: 0.92)],
                                center: UnitPoint(x: 0.34, y: 0.30), startRadius: 0, endRadius: 26)
             )
             .frame(width: 30, height: 30)
-            .shadow(color: Color(hex: 0x37C9A0, alpha: 0.5), radius: 10, y: 6)
+            .overlay(Circle().stroke(.white.opacity(0.65), lineWidth: 1))
+            .shadow(color: Color(hex: 0x37C9A0, alpha: 0.4), radius: 9, y: 5)
     }
 }
 
-#Preview("主页 · 完整暗色主页") {
+#Preview("主页 · 明亮统一") {
     HomeView(onPick: { _ in })
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(.light)
 }

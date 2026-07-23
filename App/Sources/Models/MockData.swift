@@ -59,7 +59,7 @@ enum MockData {
                     startTime: 7, endTime: 8.2, metricDelta: 20,
                     phrase: "左手臂没抬到位", phraseKey: "amplitude|arm|under|moderate"
                 ),
-                detail: "手臂没抬到该有的高度,再往上送一截,打开到跟标准一样高——线条一下就拉长了。",
+                detail: "手臂没抬到该有的高度,再往上送一截,打开到跟标准一样高,线条一下就拉长了。",
                 bodyPartLabel: "左手臂",
                 deltaLabel: "差 20°",
                 timelinePosition: 0.14,

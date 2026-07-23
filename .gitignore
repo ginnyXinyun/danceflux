@@ -26,3 +26,7 @@ Icon?
 # ---- Misc ----
 *.log
 *.tmp
+
+# ---- Generated project & build output ----
+/*.xcodeproj
+simbuild/

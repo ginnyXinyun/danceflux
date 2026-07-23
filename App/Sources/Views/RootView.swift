@@ -2,16 +2,36 @@ import SwiftUI
 
 // MARK: - Flow
 //
-// 主页(螺旋选一支) → 导入 → 分析中 → (NavigationStack) 结果总览 → 看这段. The home is a deliberate dark
-// stage; everything after it is the bright, `.light`-locked product (its palette is fixed and the
-// only darkness there is the playback stage).
+// 主页(螺旋选一支) → 导入 → 分析中 → (NavigationStack) 结果总览 → 看这段. The whole app is one bright,
+// `.light`-locked product; the only dark surface anywhere is the playback "stage" on the result screens.
 
 struct RootView: View {
     private enum Phase { case home, importing, analyzing, results }
-    @State private var phase: Phase = .home
+    @State private var phase: Phase
 
     /// The dance chosen on the home spiral, carried into the flow as the "standard source".
-    @State private var selectedDance: String? = nil
+    @State private var selectedDance: String?
+
+    /// Debug-only: start the result flow already pushed into 看这段.
+    private let startDetail: Bool
+
+    init() {
+        // Debug-only deep-link so each screen can be screenshotted without tapping through the flow:
+        //   xcrun simctl launch --setenv REFRAME_START=import|analyze|result|detail <udid> <bundle-id>
+        // With no variable set, the app starts normally on 主页.
+        let env = ProcessInfo.processInfo.environment["REFRAME_START"]
+        switch env {
+        case "import":
+            _phase = State(initialValue: .importing); _selectedDance = State(initialValue: "APT.")
+        case "analyze":
+            _phase = State(initialValue: .analyzing); _selectedDance = State(initialValue: nil)
+        case "result", "detail":
+            _phase = State(initialValue: .results); _selectedDance = State(initialValue: nil)
+        default:
+            _phase = State(initialValue: .home); _selectedDance = State(initialValue: nil)
+        }
+        startDetail = (env == "detail")
+    }
 
     var body: some View {
         Group {
@@ -29,17 +49,24 @@ struct RootView: View {
             case .analyzing:
                 AnalyzingView(onDone: { phase = .results })
             case .results:
-                ResultFlow(onRestart: { phase = .home })
+                ResultFlow(onRestart: { phase = .home }, startDetail: startDetail)
             }
         }
-        .preferredColorScheme(phase == .home ? .dark : .light)
+        .preferredColorScheme(.light)
     }
 }
 
 /// The pushable part: overview → detail. Kept in its own `NavigationStack`.
 private struct ResultFlow: View {
     var onRestart: () -> Void
-    @State private var path: [Int] = []   // holds the tapped problem index while a detail is pushed
+    var startDetail: Bool
+    @State private var path: [Int]   // holds the tapped problem index while a detail is pushed
+
+    init(onRestart: @escaping () -> Void, startDetail: Bool = false) {
+        self.onRestart = onRestart
+        self.startDetail = startDetail
+        _path = State(initialValue: startDetail ? [0] : [])
+    }
 
     var body: some View {
         NavigationStack(path: $path) {

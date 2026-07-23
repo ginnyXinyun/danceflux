@@ -27,7 +27,7 @@ struct ProblemDetailView: View {
 
     var body: some View {
         ZStack {
-            Palette.bg.ignoresSafeArea()
+            LightAmbience()
 
             VStack(spacing: 0) {
                 TopBar(title: "看这段",
@@ -151,12 +151,7 @@ struct ProblemDetailView: View {
             .padding(.top, 13)
         }
         .padding(16)
-        .background(
-            RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Palette.surface)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Palette.border, lineWidth: 1)
-        )
+        .softCard()
     }
 
     private func advance() {
