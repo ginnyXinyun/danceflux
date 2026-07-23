@@ -2,7 +2,7 @@
   "meta": {
     "version": "0.1.0",
     "lang": "zh-CN",
-    "product": "对帧 Reframe",
+    "product": "Danceflux",
     "description": "舞蹈纠错大白话短语库。key = error_class|body_part|direction|severity。运行时精确命中→逐级泛化→LLM兜底。每个 key 挂 2-3 条同义措辞，随机选一。",
     "error_classes": {
       "missing_extra": { "zh": "动作漏做/多做", "priority": 1 },

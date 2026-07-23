@@ -1,5 +1,5 @@
 import XCTest
-@testable import ReframeCore
+@testable import DancefluxCore
 
 /// Verifies torso-anchored normalization is invariant to scale (height/zoom) and translation
 /// (position in frame) — the whole point of the module.

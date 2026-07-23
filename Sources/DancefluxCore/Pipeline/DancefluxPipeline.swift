@@ -3,12 +3,12 @@ import Foundation
 /// End-to-end analysis pipeline: two pose sequences (and optionally their audio) in, a ranked list
 /// of annotated `ProblemPoint`s out.
 ///
-/// Stages (the "backend" of 对帧 Reframe):
+/// Stages (the "backend" of Danceflux):
 ///   normalize → mirror-align → (audio-align) → diff → select Top-5 → phrase-annotate → (LLM flag)
 ///
 /// The local portion is fully synchronous and offline. LLM escalation is surfaced as a flag +
 /// helper (`buildLLMRequest`) so the UI/app layer can decide whether/when to call the proxy.
-public struct ReframePipeline {
+public struct DancefluxPipeline {
 
     public var config: DiffConfig
     public let phraseBank: PhraseBank
@@ -19,8 +19,8 @@ public struct ReframePipeline {
     }
 
     /// Convenience initializer using the bundled phrase bank.
-    public static func withDefaultPhraseBank(config: DiffConfig = .default) throws -> ReframePipeline {
-        ReframePipeline(phraseBank: try PhraseBank.loadDefault(), config: config)
+    public static func withDefaultPhraseBank(config: DiffConfig = .default) throws -> DancefluxPipeline {
+        DancefluxPipeline(phraseBank: try PhraseBank.loadDefault(), config: config)
     }
 
     /// Run the full local analysis. `referenceAudio`/`userAudio` are optional; when both are present

@@ -1,5 +1,5 @@
 import XCTest
-@testable import ReframeCore
+@testable import DancefluxCore
 
 /// Verifies the diff engine classifies measured differences into the right
 /// (error_class, direction, severity), both at the pure `classify` level and end-to-end from
@@ -159,7 +159,7 @@ final class DiffEngineTests: XCTestCase {
         let reference = PoseSequence(frames: [frame(wristY: 0.2)], fps: 30)
         let user = PoseSequence(frames: [frame(wristY: 0.44)], fps: 30)
 
-        let pipeline = try ReframePipeline.withDefaultPhraseBank()
+        let pipeline = try DancefluxPipeline.withDefaultPhraseBank()
         let result = pipeline.analyze(reference: reference, user: user)
 
         XCTAssertFalse(result.problems.isEmpty)

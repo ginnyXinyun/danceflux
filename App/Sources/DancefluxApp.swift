@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct ReframeApp: App {
+struct DancefluxApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()

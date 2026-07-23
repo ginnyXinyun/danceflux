@@ -25,7 +25,7 @@ struct ImportView: View {
             VStack(alignment: .leading, spacing: 0) {
                 // Wordmark / intro.
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("对帧 Reframe")
+                    Text("Danceflux")
                         .font(.rounded(30, .heavy))
                         .foregroundStyle(Palette.text)
                     Text("挑两段视频,看看你跟标准差在哪、怎么改。")

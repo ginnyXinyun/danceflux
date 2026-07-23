@@ -1,9 +1,9 @@
-# 对帧 Reframe
+# Danceflux
 
 Compare your dance take against a reference video and get **plain-language coaching tips** on exactly
 what to fix — frame-aligned, no jargon, like an encouraging dance teacher.
 
-This repo currently contains the **core analysis engine** (`ReframeCore`), built as a headless Swift
+This repo currently contains the **core analysis engine** (`DancefluxCore`), built as a headless Swift
 Package so it can `swift build` / `swift test` without Xcode's GUI. The iOS SwiftUI app is a separate,
 still-to-be-designed layer that will depend on this package (see `App/README.md`).
 
@@ -41,11 +41,11 @@ error_class | body_part | direction | severity
 ```
 
 (e.g. `amplitude|arm|under|moderate` → "手臂没抬到该有的高度，再往上抬一截…"). The phrase bank is pure
-data (`Sources/ReframeCore/Resources/phrase-bank.json`, 56 entries + 8 fallbacks); the lookup ladder
+data (`Sources/DancefluxCore/Resources/phrase-bank.json`, 56 entries + 8 fallbacks); the lookup ladder
 lives in code and degrades gracefully: **exact key → nearest severity → direction-preserving fallback
 → class-level fallback → LLM**. See `docs/phrase-bank/schema.md` for the authoritative spec.
 
-## Modules (`Sources/ReframeCore`)
+## Modules (`Sources/DancefluxCore`)
 
 | Module | What it does |
 |---|---|
@@ -58,21 +58,21 @@ lives in code and degrades gracefully: **exact key → nearest severity → dire
 | `ProblemSelection` | Rank & pick the Top-5 problems |
 | `PhraseBank` | Load `phrase-bank.json` + the lookup/degradation algorithm |
 | `LLMFallback` | Protocol for the serverless proxy + an offline no-op implementation |
-| `Pipeline` | `ReframePipeline` — wires the whole thing end to end |
+| `Pipeline` | `DancefluxPipeline` — wires the whole thing end to end |
 
 ## Build & test
 
 Requires a Swift toolchain (comes with Xcode, or `xcode-select --install` for the CLI tools).
 
 ```sh
-cd reframe
+cd danceflux
 swift build
 swift test
 ```
 
 ## Status
 
-- ✅ **Backend core (`ReframeCore`) is built** — types + pipeline compile; Normalization, DiffEngine,
+- ✅ **Backend core (`DancefluxCore`) is built** — types + pipeline compile; Normalization, DiffEngine,
   PhraseBank, AudioAlignment, ProblemSelection covered by unit tests.
 - 🚧 **Heavy DSP / on-device inference** are structured but partly TODO: the Vision call and audio
   cross-correlation compile and run, but real-video / real-audio tuning is left for device testing.
@@ -80,7 +80,7 @@ swift test
 
 ## Next steps
 
-1. Design the SwiftUI app and add its target (depends on `ReframeCore`).
+1. Design the SwiftUI app and add its target (depends on `DancefluxCore`).
 2. Calibrate `DiffConfig` thresholds against real reference/user footage.
 3. Implement the real `LLMFallbackProvider` against the serverless proxy (key stays server-side).
 4. Flesh out `sequence_timing` / `rhythm` detection and elbow/knee flexion angles in `DiffEngine`.

@@ -1,5 +1,5 @@
 import SwiftUI
-import ReframeCore
+import DancefluxCore
 
 // MARK: - Screen · 看这段 (spec ②, the core)
 //

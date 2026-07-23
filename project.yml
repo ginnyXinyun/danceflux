@@ -1,41 +1,41 @@
-name: Reframe
+name: Danceflux
 options:
-  bundleIdPrefix: com.xinyunzhang.reframe
+  bundleIdPrefix: com.xinyunzhang.danceflux
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
   generateEmptyDirectories: true
 
-# The SwiftUI app depends on the local ReframeCore Swift Package that lives at the repo root
+# The SwiftUI app depends on the local DancefluxCore Swift Package that lives at the repo root
 # (the same directory as this spec / the generated .xcodeproj).
 packages:
-  ReframeCore:
+  DancefluxCore:
     path: .
 
 schemes:
-  Reframe:
+  Danceflux:
     build:
       targets:
-        Reframe: all
+        Danceflux: all
     run:
       config: Debug
     archive:
       config: Release
 
 targets:
-  Reframe:
+  Danceflux:
     type: application
     platform: iOS
     deploymentTarget: "17.0"
     sources:
       - path: App/Sources
     dependencies:
-      - package: ReframeCore
-        product: ReframeCore
+      - package: DancefluxCore
+        product: DancefluxCore
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: 对帧 Reframe
+        CFBundleDisplayName: Danceflux
         CFBundleShortVersionString: "0.1.0"
         CFBundleVersion: "1"
         LSRequiresIPhoneOS: true
@@ -47,7 +47,7 @@ targets:
           UIApplicationSupportsMultipleScenes: false
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.xinyunzhang.reframe.app
+        PRODUCT_BUNDLE_IDENTIFIER: com.xinyunzhang.danceflux.app
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"
         GENERATE_INFOPLIST_FILE: NO

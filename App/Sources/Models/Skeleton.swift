@@ -1,15 +1,15 @@
 import SwiftUI
-import ReframeCore
+import DancefluxCore
 
 // MARK: - Skeleton drawing helpers
 //
-// The poses themselves are real ReframeCore `PoseFrame`s (`[JointName: PosePoint]`), using Vision's
+// The poses themselves are real DancefluxCore `PoseFrame`s (`[JointName: PosePoint]`), using Vision's
 // convention: normalized 0…1, origin bottom-left, y up. `Skeleton` only adds the bone topology and
 // the coordinate flip needed to paint them into a SwiftUI `Canvas` (origin top-left, y down).
 
 enum Skeleton {
 
-    /// The bones we connect. Pure UI concern — ReframeCore doesn't prescribe a drawing topology.
+    /// The bones we connect. Pure UI concern — DancefluxCore doesn't prescribe a drawing topology.
     static let bones: [(JointName, JointName)] = [
         (.nose, .neck),
         (.neck, .leftShoulder), (.neck, .rightShoulder),

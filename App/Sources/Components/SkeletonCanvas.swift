@@ -1,5 +1,5 @@
 import SwiftUI
-import ReframeCore
+import DancefluxCore
 
 // MARK: - Freeze-frame comparison (the core of screen ②)
 //

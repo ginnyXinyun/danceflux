@@ -1,20 +1,20 @@
 // swift-tools-version: 6.0
-// The core analysis engine ("backend") for 对帧 Reframe — a headless, Xcode-free Swift Package.
+// The core analysis engine ("backend") for Danceflux — a headless, Xcode-free Swift Package.
 import PackageDescription
 
 let package = Package(
-    name: "ReframeCore",
+    name: "DancefluxCore",
     platforms: [
         // Vision + AVFoundation live on both platforms; macOS lets us build/test headless (no simulator).
         .iOS(.v16),
         .macOS(.v13),
     ],
     products: [
-        .library(name: "ReframeCore", targets: ["ReframeCore"]),
+        .library(name: "DancefluxCore", targets: ["DancefluxCore"]),
     ],
     targets: [
         .target(
-            name: "ReframeCore",
+            name: "DancefluxCore",
             resources: [
                 // Loaded at runtime via Bundle.module (see PhraseBank).
                 .process("Resources"),
@@ -26,8 +26,8 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "ReframeCoreTests",
-            dependencies: ["ReframeCore"],
+            name: "DancefluxCoreTests",
+            dependencies: ["DancefluxCore"],
             swiftSettings: [
                 .swiftLanguageMode(.v5),
             ]

@@ -2,8 +2,8 @@ import SwiftUI
 
 // MARK: - Palette
 //
-// The product's *fixed* palette, straight from the visual spec (reframe-ui-report.html).
-// These do NOT follow the device's light/dark setting — 对帧 Reframe is a bright, airy product
+// The product's *fixed* palette, straight from the visual spec (danceflux-ui-report.html).
+// These do NOT follow the device's light/dark setting — Danceflux is a bright, airy product
 // with one deliberately dark "stage" for video playback. The whole app is locked to `.light`
 // at the root so these constants always read the way they were designed.
 

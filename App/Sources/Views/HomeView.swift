@@ -5,7 +5,7 @@ import QuartzCore
 //
 // The app's home — one bright screen. The spiral is one section sitting in the middle of a proper page:
 //
-//   · nav        — glowing orb + 对帧 wordmark + avatar dot (kept clear of the status bar)
+//   · nav        — glowing orb + Danceflux wordmark + avatar dot (kept clear of the status bar)
 //   · title      — small eyebrow「选一支来跳」+ big「今天想练哪支?」
 //   · spiral     — the 3D deck of 12 dance covers (drag to rotate, tap to front, front card highlighted).
 //   · CTA        — the centered card's name + a dark pill「选『XXX』来跳 →」+ a secondary upload link
@@ -217,7 +217,7 @@ struct HomeView: View {
     private var navBar: some View {
         HStack(spacing: 11) {
             Orb()
-            Text("对帧")
+            Text("Danceflux")
                 .font(.rounded(19, .bold))
                 .foregroundStyle(Home.ink)
                 .tracking(1)

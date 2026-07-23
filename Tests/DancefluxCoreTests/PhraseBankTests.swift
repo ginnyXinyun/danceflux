@@ -1,5 +1,5 @@
 import XCTest
-@testable import ReframeCore
+@testable import DancefluxCore
 
 /// Verifies the lookup ladder from docs/phrase-bank/schema.md §4:
 /// exact → nearest-severity → direction-generalized → part-generalized → LLM.

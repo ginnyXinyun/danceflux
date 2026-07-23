@@ -1,12 +1,12 @@
 import SwiftUI
-import ReframeCore
+import DancefluxCore
 
 // MARK: - View model
 //
-// Pairs a *real* ReframeCore `ProblemPoint` (the thing the pipeline actually emits) with the
+// Pairs a *real* DancefluxCore `ProblemPoint` (the thing the pipeline actually emits) with the
 // UI-only extras a screen needs: the freeze-frame poses to overlay, which joint the arrow points
 // at, and a couple of pre-formatted display strings. Keeping `ProblemPoint` pristine means the day
-// we swap mock data for `ReframePipeline.analyze(...)` output, only the pose/joint fields need wiring.
+// we swap mock data for `DancefluxPipeline.analyze(...)` output, only the pose/joint fields need wiring.
 
 struct MockProblem: Identifiable {
     let id = UUID()

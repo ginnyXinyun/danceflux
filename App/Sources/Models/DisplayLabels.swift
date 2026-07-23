@@ -1,9 +1,9 @@
 import SwiftUI
-import ReframeCore
+import DancefluxCore
 
-// MARK: - Plain-language Chinese labels for the ReframeCore taxonomy.
+// MARK: - Plain-language Chinese labels for the DancefluxCore taxonomy.
 //
-// ReframeCore keeps an English, phrase-bank-keyed taxonomy (ErrorClass / BodyPart / Direction /
+// DancefluxCore keeps an English, phrase-bank-keyed taxonomy (ErrorClass / BodyPart / Direction /
 // Severity). The UI never shows raw enum values — it shows friendly Chinese. This file is the only
 // place that translation lives.
 
